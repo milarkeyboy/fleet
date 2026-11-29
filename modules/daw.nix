@@ -41,6 +41,8 @@ let
     '';
   });
 
+  helgobox = pkgs.callPackage ./daw/helgobox.nix { };
+
   yabridgePkgs = inputs.yabridge-flake.packages.${system};
   wineWithDxvk = pkgs.callPackage ./wine.nix {
     wine = inputs.yabridge-flake.inputs.nixpkgs.legacyPackages.${system}.wineWow64Packages.staging;
@@ -51,6 +53,26 @@ let
     wineWow64Packages.staging = wineWithDxvk;
   };
 
+  # The generated script resolves these paths against the user's environment.
+  reaperConfigDir = "\${XDG_CONFIG_HOME:-$HOME/.config}/REAPER";
+  reaperConfigFile = "${reaperConfigDir}/reaper.ini";
+  reaperPluginsDir = "${reaperConfigDir}/UserPlugins";
+  helgoboxPluginsDir = "${helgobox}/UserPlugins";
+  pluginLinks = [
+    {
+      link = "$HOME/.lv2/neural_amp_modeler.lv2";
+      target = "${neuralAmpModeler}/lib/lv2/neural_amp_modeler.lv2";
+    }
+    {
+      link = "${reaperPluginsDir}/reaper_helgobox-x64.so";
+      target = "${helgoboxPluginsDir}/reaper_helgobox-x64.so";
+    }
+    {
+      link = "${reaperPluginsDir}/FX/helgobox-x64.so";
+      target = "${helgoboxPluginsDir}/FX/helgobox-x64.so";
+    }
+  ];
+
   applyReaperSettings = pkgs.writeShellApplication {
     name = "apply-reaper-settings";
     runtimeInputs = with pkgs; [
@@ -59,9 +81,12 @@ let
       procps
     ];
     text = ''
-      reaper_config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/REAPER"
-      reaper_config_file="$reaper_config_dir/reaper.ini"
-      plugin_link="$HOME/.lv2/neural_amp_modeler.lv2"
+      # Let Bash expand link paths, but quote the store targets as literals.
+      declare -A plugin_links=(
+        ${pkgs.lib.concatMapStringsSep "\n  " (
+          { link, target }: ''["${link}"]=${pkgs.lib.escapeShellArg target}''
+        ) pluginLinks}
+      )
 
       # Nix's wrapper runs the actual executable as .reaper-wrapped.
       if pgrep --uid "$(id --user)" --exact 'reaper|\.reaper-wrapped' >/dev/null; then
@@ -69,14 +94,16 @@ let
         exit 1
       fi
 
-      # Only replace symlinks, never a manually installed plugin bundle.
-      if [[ -e $plugin_link && ! -L $plugin_link ]]; then
-        echo "Refusing to replace $plugin_link: not a symlink" >&2
-        exit 1
-      fi
+      # Check every destination before changing settings or replacing plugins.
+      for plugin_link in "''${!plugin_links[@]}"; do
+        if [[ -e $plugin_link && ! -L $plugin_link ]]; then
+          echo "Refusing to replace $plugin_link: not a symlink" >&2
+          exit 1
+        fi
+      done
 
-      mkdir -p "$reaper_config_dir" "$HOME/.lv2"
-      touch "$reaper_config_file"
+      mkdir -p "${reaperConfigDir}"
+      touch "${reaperConfigFile}"
 
       # Note: Reaper shall be configured to use ALSA directly, not through
       # pipewire or jack. Doing this has proven to give the lowest latency
@@ -88,12 +115,16 @@ let
       # - Disable power management using the udev rules set by musnix. More info:
       #     - https://github.com/musnix/musnix/blob/8548782f0d1d0928daa3fffde8a008f72219a3f3/modules/base.nix#L139
       #     - https://wiki.linuxaudio.org/wiki/system_configuration#quality_of_service_interface
-      crudini --set "$reaper_config_file" reaper alsa_rtprio 80
-      crudini --set "$reaper_config_file" reaper linux_audio_bsize 128
-      crudini --set "$reaper_config_file" reaper linux_audio_bufs 3
-      crudini --set "$reaper_config_file" reaper linux_disable_pm 1
+      crudini --set "${reaperConfigFile}" reaper alsa_rtprio 80
+      crudini --set "${reaperConfigFile}" reaper linux_audio_bsize 128
+      crudini --set "${reaperConfigFile}" reaper linux_audio_bufs 3
+      crudini --set "${reaperConfigFile}" reaper linux_disable_pm 1
 
-      ln -sfnT ${neuralAmpModeler}/lib/lv2/neural_amp_modeler.lv2 "$plugin_link"
+      # Link individual plugins so REAPER's resource directory stays writable.
+      for plugin_link in "''${!plugin_links[@]}"; do
+        mkdir -p -- "''${plugin_link%/*}"
+        ln -sfnT -- "''${plugin_links[$plugin_link]}" "$plugin_link"
+      done
 
       echo "Applied declarative Reaper settings"
     '';
