@@ -25,7 +25,11 @@
   hardware.graphics.enable32Bit = true;
 
   # Stream the active graphical session to Moonlight clients.
-  services.sunshine.enable = true;
+  services.sunshine = {
+    enable = true;
+    # Use native Wayland capture so Sunshine skips the portal's login prompt.
+    settings.capture = "wlr";
+  };
 
   # Game mode for optimisation.
   programs.gamemode.enable = true;
