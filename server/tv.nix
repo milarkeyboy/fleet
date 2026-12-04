@@ -46,7 +46,6 @@
   home-manager.users.tv = {
     home.username = "tv";
     home.homeDirectory = "/home/tv";
-    home.stateVersion = "26.05";
     home.packages = [ pkgs.pavucontrol ];
 
     wayland.windowManager.labwc = {

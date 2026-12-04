@@ -97,8 +97,4 @@ in
       AddKeysToAgent yes
     '';
   };
-
-  # State version pins compatibility defaults. Do not bump this just because
-  # the NixOS input changes; only change it after reading the release notes.
-  system.stateVersion = "26.05";
 }

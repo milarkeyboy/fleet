@@ -16,7 +16,6 @@
   home-manager.users.mitch = { config, lib, ... }: {
     home.username = "mitch";
     home.homeDirectory = "/home/mitch";
-    home.stateVersion = "26.05";
 
     home.packages = with pkgs; [
       eza
