@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -22,6 +22,6 @@
   # Workstation packages are available to every user on interactive machines.
   environment.systemPackages = with pkgs; [
     # TUI Spotify player
-    inputs.spotatui.packages.${pkgs.stdenv.hostPlatform.system}.default
+    spotatui
   ];
 }

@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-nixos_release=26.05
+nixos_release=26.11
 cd -- "$(dirname -- "$0")"
 
 # Flake input URLs must be string literals, so update them together on disk.

@@ -3,12 +3,12 @@
 
   inputs = {
     # Update the stable input URLs with update-nixos-release.sh.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     pi.url = "github:lukasl-dev/pi.nix";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -22,12 +22,6 @@
     # - https://github.com/robbert-vdh/yabridge#performance-tuning
     # - https://github.com/robbert-vdh/yabridge/issues/469
     yabridge-flake.url = "github:noblepayne/yabridge-flake";
-
-    # TUI Spotify player
-    spotatui = {
-      url = "github:LargeModGames/spotatui";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
