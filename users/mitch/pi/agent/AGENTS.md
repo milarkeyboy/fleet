@@ -11,8 +11,8 @@ When writing prose or interacting in a discussion:
   that term.
 - Write prose text such that it will wrap at 80 characters unless under specific
   instructions for a particular task/skill. Exceptions are:
-    - Width of entire tables, but ideally the text within each table column
-      should aim to wrap to this limit.
+    - Width of entire tables. However, each column in the table should itself be
+      wrapped to 80 characters.
 
 ## YAGNI
 

@@ -32,6 +32,10 @@ Do not include this prefix in the subject line's character limit.
 
 ## Body
 
+Explain why each commit is worth making, not just what it changes. Use the
+rationale supported by the conversation or repository. If it remains unclear,
+ask via the questionnaire before committing.
+
 ### Features
 
 For commits that add new functionality, give a short summary of why the change
